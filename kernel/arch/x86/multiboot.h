@@ -1,8 +1,9 @@
 #ifndef VYAS_X86_MULTIBOOT_H
 #define VYAS_X86_MULTIBOOT_H
 
+#include <stdbool.h>
 #include <stdint.h>
 
-void x86_multiboot_print_memory_map(uint32_t magic, uintptr_t info_address);
+bool x86_multiboot_init_pages(uint32_t magic, uintptr_t info_address);
 
 #endif

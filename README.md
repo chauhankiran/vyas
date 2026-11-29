@@ -25,7 +25,11 @@ Use `make run` to see the map with 16 MiB of guest RAM. To compare it with 32 Mi
 qemu-system-i386 -m 32M -display none -serial stdio -monitor none -kernel build/kernel.elf
 ```
 
-The next checkpoint is to reserve occupied pages and implement a physical page allocator.
+### Allocate physical pages
+
+The allocator tracks 4 KiB pages below 4 GiB using two bits per page, for 256 KiB of zero-initialized storage. Startup adds whole pages from available RAM ranges, then removes every page touched by reserved ranges. It also reserves the first MiB, the linked kernel image including its stack and allocator state, and the Multiboot information and map. Booting with Multiboot modules currently leaves the allocator disabled.
+
+On a successful boot, the serial log ends with `Page allocator check passed`. The check allocates two distinct aligned pages beyond the kernel image, verifies that reserved, unaligned, and duplicate frees are rejected, and confirms that a released page can be allocated again.
 
 ## Development sequence
 
