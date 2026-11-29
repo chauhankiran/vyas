@@ -1,5 +1,6 @@
 #include "arch/x86/exceptions.h"
 #include "arch/x86/multiboot.h"
+#include "arch/x86/paging.h"
 #include "arch/x86/serial.h"
 #include "pages.h"
 
@@ -27,8 +28,15 @@ void kernel_main(uint32_t boot_magic, uintptr_t boot_info) {
         x86_serial_write(check_page_allocator() ? "Page allocator check passed\r\n" :
                                                  "Page allocator check failed\r\n");
     }
+    x86_paging_init();
+    x86_serial_write("Paging enabled\r\n");
+
 #ifdef VYAS_TEST_BREAKPOINT
     x86_serial_write("Triggering test breakpoint\r\n");
     __asm__ volatile ("int3");
+#elif defined(VYAS_TEST_PAGE_FAULT)
+    x86_serial_write("Reading unmapped address 0x1000\r\n");
+    __asm__ volatile ("movl (%0), %%eax" : : "r"((uintptr_t)0x1000) : "eax", "memory");
+    x86_serial_write("Page fault check failed\r\n");
 #endif
 }

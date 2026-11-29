@@ -13,8 +13,8 @@
 .balign 8
 gdt:
 .quad 0
-.quad 0x00cf9a000000ffff  /* Flat 32-bit kernel code */
-.quad 0x00cf92000000ffff  /* Flat 32-bit kernel data */
+.quad 0x00cf9b000000ffff  /* Flat 32-bit kernel code, accessed */
+.quad 0x00cf93000000ffff  /* Flat 32-bit kernel data, accessed */
 gdt_end:
 gdt_descriptor:
 .word gdt_end - gdt - 1
