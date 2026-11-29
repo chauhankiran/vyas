@@ -1,3 +1,5 @@
+#include "segments.h"
+
 .set MULTIBOOT_MAGIC, 0x1badb002
 .set MULTIBOOT_FLAGS, 0x00000002
 
@@ -6,6 +8,17 @@
 .long MULTIBOOT_MAGIC
 .long MULTIBOOT_FLAGS
 .long -(MULTIBOOT_MAGIC + MULTIBOOT_FLAGS)
+
+.section .rodata, "a", @progbits
+.balign 8
+gdt:
+.quad 0
+.quad 0x00cf9a000000ffff  /* Flat 32-bit kernel code */
+.quad 0x00cf92000000ffff  /* Flat 32-bit kernel data */
+gdt_end:
+gdt_descriptor:
+.word gdt_end - gdt - 1
+.long gdt
 
 .section .bss, "aw", @nobits
 .balign 16
@@ -20,6 +33,16 @@ stack_top:
 _start:
     cli
     cld
+    lgdt gdt_descriptor
+    ljmp $X86_KERNEL_CODE_SELECTOR, $reload_segments
+
+reload_segments:
+    mov $X86_KERNEL_DATA_SELECTOR, %cx
+    mov %cx, %ds
+    mov %cx, %es
+    mov %cx, %fs
+    mov %cx, %gs
+    mov %cx, %ss
     mov $stack_top, %esp
     /* Keep the stack 16-byte aligned at the call site. */
     sub $8, %esp

@@ -1,3 +1,4 @@
+#include "arch/x86/exceptions.h"
 #include "arch/x86/multiboot.h"
 #include "arch/x86/serial.h"
 #include "pages.h"
@@ -20,9 +21,14 @@ static bool check_page_allocator(void) {
 
 void kernel_main(uint32_t boot_magic, uintptr_t boot_info) {
     x86_serial_init();
+    x86_exceptions_init();
     x86_serial_write("Vyas booted\r\n");
     if (x86_multiboot_init_pages(boot_magic, boot_info)) {
         x86_serial_write(check_page_allocator() ? "Page allocator check passed\r\n" :
                                                  "Page allocator check failed\r\n");
     }
+#ifdef VYAS_TEST_BREAKPOINT
+    x86_serial_write("Triggering test breakpoint\r\n");
+    __asm__ volatile ("int3");
+#endif
 }

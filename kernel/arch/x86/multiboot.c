@@ -32,18 +32,6 @@ struct __attribute__((packed)) multiboot_memory_entry {
 
 extern char kernel_start[], kernel_end[];
 
-static void print_hex(uint64_t value) {
-    static const char digits[] = "0123456789abcdef";
-    char text[19] = "0x";
-
-    for (unsigned int i = 18; i > 2; --i) {
-        text[i - 1] = digits[value & 0xf];
-        value >>= 4;
-    }
-
-    x86_serial_write(text);
-}
-
 static bool read_memory_map(uintptr_t address, uint32_t remaining, bool available_pass) {
     while (remaining >= sizeof(struct multiboot_memory_entry)) {
         const struct multiboot_memory_entry *entry = (const void *)address;
@@ -56,11 +44,11 @@ static bool read_memory_map(uintptr_t address, uint32_t remaining, bool availabl
         bool available = entry->type == MULTIBOOT_MEMORY_AVAILABLE;
         if (available_pass) {
             x86_serial_write("  ");
-            print_hex(entry->base);
+            x86_serial_write_hex(entry->base);
             x86_serial_write("  ");
-            print_hex(entry->length);
+            x86_serial_write_hex(entry->length);
             x86_serial_write("  ");
-            print_hex(entry->type);
+            x86_serial_write_hex(entry->type);
             if (available) {
                 x86_serial_write("  available RAM");
                 pages_add_ram(entry->base, entry->length);

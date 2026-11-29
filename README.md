@@ -31,6 +31,12 @@ The allocator tracks 4 KiB pages below 4 GiB using two bits per page, for 256 Ki
 
 On a successful boot, the serial log ends with `Page allocator check passed`. The check allocates two distinct aligned pages beyond the kernel image, verifies that reserved, unaligned, and duplicate frees are rejected, and confirms that a released page can be allocated again.
 
+## Milestone 3 · Report CPU exceptions
+
+Startup loads a kernel-owned Global Descriptor Table (GDT). After serial initialization, C installs an Interrupt Descriptor Table (IDT) for CPU vectors 0–31. Assembly stubs give C a consistent stack layout for exceptions with and without CPU error codes. The handler prints the vector, error code, and saved instruction pointer, then halts. Page faults also report the fault address from CR2. [Intel architecture manual](https://cdrdv2-public.intel.com/843820/325462-sdm-vol-1-2abcd-3abcd-4-1.pdf)
+
+Run `make run-breakpoint` to boot a separate test image that executes `int3`. The serial log should show `CPU exception vector=0x0000000000000003 error=0x0000000000000000` followed by the saved `eip`. Press Ctrl+C to exit QEMU. External hardware interrupts stay disabled for this checkpoint.
+
 ## Development sequence
 
 1. Boot and serial output in QEMU.

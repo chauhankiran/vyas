@@ -1,7 +1,5 @@
 #include "serial.h"
 
-#include <stdint.h>
-
 enum {
     COM1 = 0x3f8,
     UART_DATA = 0,
@@ -40,4 +38,16 @@ void x86_serial_write(const char *text) {
         }
         port_write(COM1 + UART_DATA, (uint8_t)*text);
     }
+}
+
+void x86_serial_write_hex(uint64_t value) {
+    static const char digits[] = "0123456789abcdef";
+    char text[19] = "0x";
+
+    for (unsigned int i = 18; i > 2; --i) {
+        text[i - 1] = digits[value & 0xf];
+        value >>= 4;
+    }
+
+    x86_serial_write(text);
 }
