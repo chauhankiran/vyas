@@ -11,9 +11,21 @@ make
 make run
 ```
 
-The kernel prints `Vyas booted` to the terminal and halts. Press Ctrl+C to exit QEMU. `make size` shows the linked sections, including the stack in BSS. `wc -c < build/kernel.elf` measures the ELF on disk. The QEMU launch config assigns 16 MiB of guest RAM.
+The kernel prints `Vyas booted` and the physical memory map to the terminal, then halts. Press Ctrl+C to exit QEMU. `make size` shows the linked sections, including the stack in BSS. `wc -c < build/kernel.elf` measures the ELF on disk. The QEMU launch config assigns 16 MiB of guest RAM.
 
 QEMU loads the ELF through the [Multiboot protocol](https://www.gnu.org/software/grub/manual/multiboot/multiboot.pdf). The linker script places the boot header early in the file. The assembly entry point sets up the stack and calls C. The C entry point initializes the serial port and prints the boot message.
+
+## Milestone 2 · Inspect physical memory
+
+At entry, Multiboot supplies the boot magic in EAX and the boot information address in EBX. The assembly entry point passes both to C. The parser checks for the memory map flag and walks the variable-length records, checking each record against the reported map length. Serial output shows each range's starting physical address, byte length, and Multiboot type in hexadecimal. Type 1 is firmware-reported available RAM. The kernel and live boot data may occupy pages within those ranges.
+
+Use `make run` to see the map with 16 MiB of guest RAM. To compare it with 32 MiB, run:
+
+```sh
+qemu-system-i386 -m 32M -display none -serial stdio -monitor none -kernel build/kernel.elf
+```
+
+The next checkpoint is to reserve occupied pages and implement a physical page allocator.
 
 ## Development sequence
 

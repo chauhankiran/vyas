@@ -7,16 +7,19 @@ CFLAGS := -std=c11 -Os -Wall -Wextra -Werror -ffreestanding \
 .PHONY: all run size clean
 all: build/kernel.elf
 
-build/kernel.elf: build/boot.o build/main.o build/serial.o kernel/arch/x86/kernel.ld
-	$(LD) -m elf_i386 -T kernel/arch/x86/kernel.ld -o $@ build/boot.o build/main.o build/serial.o
+build/kernel.elf: build/boot.o build/main.o build/serial.o build/multiboot.o kernel/arch/x86/kernel.ld
+	$(LD) -m elf_i386 -T kernel/arch/x86/kernel.ld -o $@ build/boot.o build/main.o build/serial.o build/multiboot.o
 
 build/boot.o: kernel/arch/x86/boot.S | build
 	$(CC) -m32 -c $< -o $@
 
-build/main.o: kernel/main.c kernel/arch/x86/serial.h | build
+build/main.o: kernel/main.c kernel/arch/x86/serial.h kernel/arch/x86/multiboot.h | build
 	$(CC) -m32 $(CFLAGS) -c $< -o $@
 
 build/serial.o: kernel/arch/x86/serial.c kernel/arch/x86/serial.h | build
+	$(CC) -m32 $(CFLAGS) -c $< -o $@
+
+build/multiboot.o: kernel/arch/x86/multiboot.c kernel/arch/x86/multiboot.h kernel/arch/x86/serial.h | build
 	$(CC) -m32 $(CFLAGS) -c $< -o $@
 
 build:

@@ -21,6 +21,10 @@ _start:
     cli
     cld
     mov $stack_top, %esp
+    /* Keep the stack 16-byte aligned at the call site. */
+    sub $8, %esp
+    push %ebx    /* Multiboot information address */
+    push %eax    /* Multiboot boot magic */
     call kernel_main
 
 halt:
